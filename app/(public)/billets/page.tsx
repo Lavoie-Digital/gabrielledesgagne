@@ -33,7 +33,7 @@ export default async function Billets() {
       <EnTete
         surtitre="Vendredi 12 novembre 2027"
         titre="Réservez votre billet"
-        texte="Du cocktail d’accueil au tirage du gros lot. Et le sentiment, en repartant, d’avoir fait quelque chose de bien."
+        texte="Du cocktail d’accueil à la dernière mise de l’encan. Et le sentiment, en repartant, d’avoir fait quelque chose de bien."
         image="/images/soiree/fleurs-table.jpg"
         alt="Une table dressée, fleurs et chandelles"
       />
@@ -57,7 +57,7 @@ export default async function Billets() {
                   <li><b>Un cocktail de bienvenue</b> et des bouchées à l’accueil</li>
                   <li><b>Un repas 4 services</b> servi à table</li>
                   <li><b>Deux consommations</b> de votre choix</li>
-                  <li><b>L’accès à l’encan silencieux</b> et au tirage du gros lot</li>
+                  <li><b>L’accès à l’encan silencieux</b></li>
                 </ul>
 
                 <Billetterie restantes={restantes} ouverte={ouverte && stripeConfigure} />

@@ -189,9 +189,9 @@ export const COMMANDITAIRES: {
     { nom: "Partenaire Bronze", logo: "", url: "" },
   ],
 
-  /* Les entreprises qui offrent un lot ou le gros lot du tirage */
+  /* Les entreprises qui offrent un lot pour l’encan */
   dons: [
-    { nom: "Donateur du gros lot", logo: "", url: "", mot: "Gros lot du tirage de la soirée" },
+    { nom: "Donateur de l’encan", logo: "", url: "", mot: "Lot de l’encan silencieux" },
   ],
 };
 

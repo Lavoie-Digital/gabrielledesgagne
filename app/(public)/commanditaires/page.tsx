@@ -107,7 +107,7 @@ export default async function Commanditaires() {
         <div className="wrap">
           <p className="surtitre center">Dons matériels</p>
           <p className="lead center" style={{ maxWidth: 620, margin: "0 auto 2.5rem" }}>
-            Le gros lot du tirage et les prix de l’encan sont offerts par des entreprises qui ont
+            Les prix de l’encan silencieux sont offerts par des entreprises qui ont
             accepté de donner sans rien demander en retour.
           </p>
           <GrilleCommanditaires liste={COMMANDITAIRES.dons} etiquette="Don matériel" />
@@ -167,8 +167,8 @@ export default async function Commanditaires() {
           </div>
 
           <p style={{ marginTop: "2.5rem", color: "var(--ink-soft)", fontSize: ".92rem" }}>
-            Deux formules de don matériel s’ajoutent à ces paliers : le gros lot du tirage et les
-            prix de l’encan silencieux. Elles sont décrites dans le plan de commandite.
+            Le don matériel s’ajoute à ces paliers : offrir un prix pour l’encan silencieux. Cette
+            formule est décrite dans le plan de commandite.
           </p>
         </div>
       </section>

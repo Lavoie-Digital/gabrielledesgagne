@@ -68,8 +68,8 @@ const MOMENTS = [
   },
   {
     quand: "En fin de soirée",
-    quoi: "Musicien et grand tirage",
-    texte: "Un musicien prend le relais, puis le gros lot est tiré dans la salle. Quelqu’un repart les bras pleins, tout le monde repart le cœur plein.",
+    quoi: "Le musicien",
+    texte: "Un musicien prend le relais pour finir la soirée en beauté. Les gagnants de l’encan repartent les bras pleins, tout le monde repart le cœur plein.",
   },
 ];
 
