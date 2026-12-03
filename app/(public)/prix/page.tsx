@@ -6,7 +6,7 @@ import { lotsPublics } from "@/lib/catalogue";
 import { CONFIG } from "@/lib/donnees";
 
 export const metadata: Metadata = metaPage({
-  titre: "Les prix de l’encan",
+  titre: "Les lots de l’encan",
   description:
     "Les lots de l’encan silencieux de la soirée-bénéfice Pour Clément, offerts par des entreprises d’ici au profit de la Fondation En Cœur.",
   chemin: "/prix",
@@ -20,7 +20,7 @@ export default async function Prix() {
       <section className="section">
         <div className="wrap">
           {/* Titre de la page, lu par Google et les lecteurs d’écran */}
-          <h1 className="sr-only">Les prix de l’encan silencieux</h1>
+          <h1 className="sr-only">Les lots de l’encan silencieux</h1>
           {!CONFIG.encan.ouvert && (
             <div className="notice" style={{ marginBottom: "2.5rem" }}>
               <strong>L’encan n’est pas encore ouvert.</strong> {CONFIG.encan.messageFerme}

@@ -7,7 +7,7 @@ import Ourson from "@/components/Ourson";
 
 const LIENS = [
   { href: "/", libelle: "Accueil" },
-  { href: "/prix", libelle: "Les prix" },
+  { href: "/prix", libelle: "Les lots" },
   { href: "/commanditaires", libelle: "Nos commanditaires" },
   { href: "/billets", libelle: "Réservez votre billet" },
   { href: "/don", libelle: "Faire un don" },

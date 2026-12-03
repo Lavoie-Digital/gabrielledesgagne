@@ -38,11 +38,38 @@ export async function envoyerBillets(id: string, forcer = false): Promise<"envoy
 const echapper = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-function courrielBillets(c: Commande) {
+/* « L101 à L108 » quand les numéros se suivent, sinon la liste complète */
+function plageNumeros(numeros: string[]): string {
+  if (numeros.length < 3) return numeros.join(", ");
+  const decoupe = numeros.map((x) => x.match(/^(.*?)(\d+)$/));
+  const suivent = decoupe.every(
+    (m, i) => m && m[1] === decoupe[0]![1] && Number(m[2]) === Number(decoupe[0]![2]) + i,
+  );
+  return suivent ? `${numeros[0]} à ${numeros[numeros.length - 1]}` : numeros.join(", ");
+}
+
+/* « 1 table », « 2 tables », ou rien si la commande ne forme pas des tables complètes */
+function tablesDe(n: number): string {
+  const parTable = CONFIG.billet.placesParTable;
+  if (!parTable || n < parTable || n % parTable !== 0) return "";
+  const t = n / parTable;
+  return `${t} ${t > 1 ? "tables" : "table"}`;
+}
+
+export function courrielBillets(c: Commande) {
   const { evenement, contact } = CONFIG;
   const n = c.qte;
   const prenom = c.prenom || (c.nom.trim().split(/\s+/)[0] ?? "");
-  const sujet = `Vos ${n > 1 ? `${n} billets` : "billet"} pour la soirée Pour Clément (${c.numeros.join(", ")})`;
+  const plage = plageNumeros(c.numeros);
+  const tables = tablesDe(n);
+  const uneTable = tables === "1 table";
+  const sujet = tables
+    ? `${uneTable ? "Votre table" : `Vos ${tables}`} pour la soirée Pour Clément (${plage})`
+    : `Vos ${n > 1 ? `${n} billets` : "billet"} pour la soirée Pour Clément (${plage})`;
+  const merci =
+    n > 1
+      ? `Merci ! ${tables ? `${uneTable ? "Votre table est réservée" : `Vos ${tables} sont réservées`} et vos ${n} billets sont confirmés` : "Vos billets sont confirmés"}. À l’accueil, il suffit de donner le nom de la personne ayant passé la commande ainsi que votre numéro de billet.`
+      : "Merci ! Votre billet est confirmé. À l’accueil, il suffit de donner votre nom ou votre numéro de billet.";
   const corporatif = c.typeAcheteur === "corporatif" && c.entreprise;
   const recu = c.recu
     ? blocRecu({
@@ -56,6 +83,12 @@ function courrielBillets(c: Commande) {
     : null;
 
   const details: [string, string][] = [
+    ...(n > 1
+      ? ([
+          ["Réservation", tables ? `${tables} de ${CONFIG.billet.placesParTable} (${n} billets)` : `${n} billets`],
+          ["Numéros de billet", c.numeros.join(", ")],
+        ] as [string, string][])
+      : []),
     ["Date", evenement.date],
     ["Heure", evenement.heure],
     ["Lieu", evenement.lieu],
@@ -68,13 +101,10 @@ function courrielBillets(c: Commande) {
   const texte = [
     `Bonjour${prenom ? ` ${prenom}` : ""},`,
     "",
-    `Merci ! ${n > 1 ? `Vos ${n} billets sont confirmés` : "Votre billet est confirmé"} pour la soirée-bénéfice Pour Clément.`,
+    merci,
     "",
-    `Numéro${n > 1 ? "s" : ""} de billet : ${c.numeros.join(", ")}`,
-    "",
+    ...(n > 1 ? [] : [`Numéro de billet : ${c.numeros[0] ?? ""}`, ""]),
     ...details.map(([k, v]) => `${k} : ${v}`),
-    "",
-    "À l’accueil, il suffit de donner votre nom ou un numéro de billet.",
     ...(recu ? ["", ...recu.texte] : []),
     "",
     `Une question ? Répondez simplement à ce courriel : votre message me parviendra directement. Vous pouvez aussi m’écrire à ${contact.courriel}.`,
@@ -100,12 +130,12 @@ function courrielBillets(c: Commande) {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #E7E1D7;">
         <tr><td style="background:#3E4C45;color:#ffffff;text-align:center;padding:32px 24px;">
           <div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#A3B5A8;font-weight:700;">Soirée-bénéfice Pour Clément</div>
-          <div style="font-size:34px;line-height:1.25;margin:14px 0 10px;">${c.numeros.map(echapper).join(" &nbsp; ")}</div>
-          <div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#A3B5A8;font-weight:700;">${n} ${n > 1 ? "billets" : "billet"} · ${echapper(c.nom)}${corporatif ? ` · ${echapper(c.entreprise)}` : ""}</div>
+          <div style="font-size:34px;line-height:1.25;margin:14px 0 10px;">${echapper(plage)}</div>
+          <div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#A3B5A8;font-weight:700;">${tables ? `${echapper(tables)} · ` : ""}${n} ${n > 1 ? "billets" : "billet"} · ${echapper(c.nom)}${corporatif ? ` · ${echapper(c.entreprise)}` : ""}</div>
         </td></tr>
         <tr><td style="padding:28px 28px 8px;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;">
           <p style="margin:0 0 14px;">Bonjour${prenom ? ` ${echapper(prenom)}` : ""},</p>
-          <p style="margin:0 0 14px;">Merci ! ${n > 1 ? `Vos ${n} billets sont confirmés` : "Votre billet est confirmé"}. À l’accueil, il suffit de donner votre nom ou un numéro de billet.</p>
+          <p style="margin:0 0 14px;">${echapper(merci)}</p>
         </td></tr>
         <tr><td style="padding:0 28px;font-family:Arial,sans-serif;font-size:14px;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${lignes}</table>

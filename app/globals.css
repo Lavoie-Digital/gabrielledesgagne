@@ -521,7 +521,7 @@ p:last-child{ margin-bottom:0; }
 /* --- La vitrine de l’encan --- */
 .vitrine{ background:var(--deep); color:#E4EAE5; position:relative; }
 .vitrine__epingle{
-  min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+  display:flex; flex-direction:column; justify-content:center;
   gap:clamp(2rem,4vh,3rem); padding:clamp(4rem,9vh,6rem) 0 clamp(2.5rem,5vh,3.5rem);
 }
 .vitrine__tete{ display:flex; justify-content:space-between; align-items:flex-end; gap:2rem; flex-wrap:wrap; }
@@ -541,7 +541,20 @@ p:last-child{ margin-bottom:0; }
 .vitrine__annonce{ display:grid; justify-items:center; }
 .vitrine--attente h2{ max-width:18ch; margin:0 auto 1.4rem; }
 .vitrine__texte{ max-width:52ch; color:#C6D2C9; font-size:1.08rem; margin-bottom:2rem; }
-.vitrine__fenetre{ overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
+.vitrine__defile{ position:relative; }
+.vitrine__fenetre{ overflow-x:auto; overflow-y:hidden; scrollbar-width:none; overscroll-behavior-x:contain; }
+.vitrine__fleche{
+  position:absolute; top:calc(clamp(220px,min(23vw,34vh),330px) * 1.25 / 2); transform:translateY(-50%);
+  width:58px; height:58px; border-radius:50%; border:0; cursor:pointer;
+  background:var(--clay); color:#fff; font-size:1.5rem; line-height:1;
+  display:grid; place-items:center; box-shadow:0 10px 30px rgba(0,0,0,.28);
+  transition:background .3s, transform .3s;
+}
+.vitrine__fleche:hover{ background:var(--clay-pale); color:var(--deep); transform:translateY(-50%) scale(1.06); }
+.vitrine__fleche:focus-visible{ outline:2px solid #fff; outline-offset:3px; }
+.vitrine__fleche[hidden]{ display:none; }
+.vitrine__fleche--droite{ right:max(1rem, calc((100vw - var(--wrap)) / 2 - 29px)); }
+.vitrine__fleche--gauche{ left:max(1rem, calc((100vw - var(--wrap)) / 2 - 29px)); }
 .vitrine__fenetre::-webkit-scrollbar{ display:none; }
 .vitrine__piste{
   list-style:none; margin:0; display:flex; gap:clamp(1rem,2vw,1.8rem); width:max-content;
@@ -552,8 +565,6 @@ p:last-child{ margin-bottom:0; }
 .vlot__image{
   position:relative; margin:0; aspect-ratio:4 / 5; overflow:hidden; border-radius:10px; background:var(--deep-2);
 }
-/* Une photo qui remplit son cadre est un peu agrandie : elle glisse pendant le défilement */
-.vlot__image .image-lot--remplir .image-lot__image{ transform:scale(1.18); }
 .vlot__image .image-lot__image{ filter:saturate(.85); transition:filter .6s; }
 .vlot__lien:hover .vlot__image .image-lot__image{ filter:saturate(1.05); }
 /* Un logo montré en entier sur fond sombre : il garde sa carte blanche, sans filtre */
@@ -584,6 +595,7 @@ p:last-child{ margin-bottom:0; }
 .vitrine__progres{ height:1px; background:rgba(255,255,255,.14); }
 .vitrine__progres i{
   display:block; height:100%; background:var(--clay); transform-origin:left; transform:scaleX(0);
+  transition:transform .2s linear;
 }
 
 /* --- L’invitation finale --- */
@@ -826,6 +838,29 @@ a.sponsor-card:hover{ transform:translateY(-3px); box-shadow:var(--soft-2); }
 .modal__entreprise{ margin-top:1.4rem; padding-top:1.3rem; border-top:1px solid var(--line); }
 .modal__entreprise-nom{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; font-weight:700; color:var(--ink-soft); margin:0 0 .6rem; }
 .modal__entreprise-texte{ font-size:.94rem; white-space:pre-line; margin:0 0 1rem; }
+/* Flèches pour passer d’un lot à l’autre */
+.modal__nav{
+  position:fixed; top:50%; transform:translateY(-50%); z-index:1;
+  width:54px; height:54px; border-radius:50%; border:0; cursor:pointer;
+  background:var(--ivory); color:var(--ink); font-size:1.4rem; line-height:1;
+  display:grid; place-items:center; box-shadow:var(--soft-3); transition:background .3s, color .3s;
+}
+.modal__nav:hover{ background:var(--clay); color:#fff; }
+.modal__nav:focus-visible{ outline:2px solid #fff; outline-offset:3px; }
+.modal__nav--prec{ left:max(1rem, calc(50% - 260px - 5.5rem)); }
+.modal__nav--suiv{ right:max(1rem, calc(50% - 260px - 5.5rem)); }
+.modal__pied{
+  display:flex; justify-content:space-between; align-items:center; gap:1rem;
+  margin-top:1.5rem; padding-top:1.2rem; border-top:1px solid var(--line);
+  font-size:.8rem; color:var(--ink-soft);
+}
+.modal__pied-lien{
+  background:none; border:0; padding:.3rem 0; cursor:pointer; font:inherit; font-weight:700;
+  letter-spacing:.12em; text-transform:uppercase; font-size:.7rem; color:var(--ink);
+}
+.modal__pied-lien:hover{ color:var(--clay); }
+/* Sur téléphone, les flèches de côté cacheraient la fiche : on garde celles du bas */
+@media (max-width:700px){ .modal__nav{ display:none; } }
 
 /* ---------- Encadrés ---------- */
 .notice{
@@ -963,8 +998,8 @@ a.sponsor-card:hover{ transform:translateY(-3px); box-shadow:var(--soft-2); }
   .soiree__images{ max-width:560px; }
   .pagehead__grille{ grid-template-columns:1fr; }
   .pagehead__image{ justify-self:stretch; width:100%; aspect-ratio:16 / 10; border-radius:12px; }
-  .vitrine__epingle{ min-height:0; }
   .vlot{ width:min(72vw,320px); scroll-snap-align:start; }
+  .vitrine__fleche{ top:calc(min(72vw,320px) * 1.25 / 2); width:46px; height:46px; font-size:1.2rem; }
   .vitrine__fenetre{ scroll-snap-type:x mandatory; scroll-padding-inline:1.5rem; }
   .vitrine__progres{ display:none; }
   .fondation{ grid-template-columns:1fr; }

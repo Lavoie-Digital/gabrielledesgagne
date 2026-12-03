@@ -40,21 +40,36 @@ export default function Lots({ lots }: { lots: Lot[] }) {
     { scope: grille, dependencies: [filtre], revertOnUpdate: true }
   );
 
-  // Fermer la fiche avec la touche Échap
+  // Passer d’une fiche à l’autre, dans l’ordre des lots affichés (filtre compris)
+  const position = ouvert === null ? -1 : visibles.findIndex(({ i }) => i === ouvert);
+  const voisin = (sens: 1 | -1) => {
+    if (position < 0 || visibles.length < 2) return;
+    setOuvert(visibles[(position + sens + visibles.length) % visibles.length].i);
+  };
+
+  // Échap ferme la fiche, les flèches du clavier passent au lot voisin
   useEffect(() => {
     if (ouvert === null) return;
     const surTouche = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOuvert(null);
+      else if (e.key === "ArrowRight") voisin(1);
+      else if (e.key === "ArrowLeft") voisin(-1);
     };
     document.addEventListener("keydown", surTouche);
+    return () => document.removeEventListener("keydown", surTouche);
+  });
+
+  // Fiche ouverte : la page derrière ne défile plus
+  const estOuvert = ouvert !== null;
+  useEffect(() => {
+    if (!estOuvert) return;
     document.body.style.overflow = "hidden";
     defilement.arreter();
     return () => {
-      document.removeEventListener("keydown", surTouche);
       document.body.style.overflow = "";
       defilement.reprendre();
     };
-  }, [ouvert]);
+  }, [estOuvert]);
 
   if (!lots.length) {
     return (
@@ -172,6 +187,9 @@ export default function Lots({ lots }: { lots: Lot[] }) {
           lot={lots[ouvert]}
           index={ouvert}
           fermer={() => setOuvert(null)}
+          precedent={visibles.length > 1 ? () => voisin(-1) : undefined}
+          suivant={visibles.length > 1 ? () => voisin(1) : undefined}
+          rang={`${position + 1} / ${visibles.length}`}
         />
       )}
     </>
@@ -182,11 +200,23 @@ function FicheLot({
   lot,
   index,
   fermer,
+  precedent,
+  suivant,
+  rang,
 }: {
   lot: Lot;
   index: number;
   fermer: () => void;
+  precedent?: () => void;
+  suivant?: () => void;
+  rang: string;
 }) {
+  const boite = useRef<HTMLDivElement>(null);
+  // Nouveau lot : on remonte en haut de la fiche
+  useEffect(() => {
+    boite.current?.scrollTo({ top: 0 });
+  }, [index]);
+
   const cible = lot.lienMise || CONFIG.liens.encan;
   const peutMiser = CONFIG.encan.ouvert && Boolean(cible);
 
@@ -197,7 +227,13 @@ function FicheLot({
         if (e.target === e.currentTarget) fermer();
       }}
     >
+      {precedent && (
+        <button type="button" className="modal__nav modal__nav--prec" onClick={precedent} aria-label="Lot précédent">
+          <span aria-hidden="true">←</span>
+        </button>
+      )}
       <div
+        ref={boite}
         className="modal__box"
         role="dialog"
         aria-modal="true"
@@ -252,8 +288,25 @@ function FicheLot({
               <div className="notice">{CONFIG.encan.messageFerme}</div>
             )}
           </div>
+
+          {precedent && suivant && (
+            <div className="modal__pied">
+              <button type="button" className="modal__pied-lien" onClick={precedent}>
+                <span aria-hidden="true">←</span> Précédent
+              </button>
+              <span>{rang}</span>
+              <button type="button" className="modal__pied-lien" onClick={suivant}>
+                Suivant <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
+      {suivant && (
+        <button type="button" className="modal__nav modal__nav--suiv" onClick={suivant} aria-label="Lot suivant">
+          <span aria-hidden="true">→</span>
+        </button>
+      )}
     </div>
   );
 }

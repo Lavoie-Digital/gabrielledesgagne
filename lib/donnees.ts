@@ -204,7 +204,7 @@ export const COMMANDITAIRES: {
    seront dévoilés bientôt.
 
    Les catégories ci-dessous alimentent la liste déroulante de l’espace
-   privé et les filtres de la page des prix.
+   privé et les filtres de la page des lots.
    ------------------------------------------------------------------------- */
 export const CATEGORIES = [
   "Séjours et évasion",
@@ -213,6 +213,8 @@ export const CATEGORIES = [
   "Art et décoration",
   "Sports et plein air",
   "Famille",
+  "Mode",
+  "Expériences uniques",
   "Services",
 ];
 

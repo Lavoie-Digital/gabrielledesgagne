@@ -265,7 +265,7 @@ export default async function Accueil() {
 
           <div className="invitation__liens" data-reveal>
             <Link href="/billets">Réserver une place</Link>
-            <Link href="/prix">Découvrir les prix</Link>
+            <Link href="/prix">Découvrir les lots</Link>
             <Link href="/don">Faire un don</Link>
           </div>
         </div>
