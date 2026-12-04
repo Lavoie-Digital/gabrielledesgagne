@@ -21,7 +21,7 @@ const DONNEES_STRUCTUREES = {
   eventStatus: "https://schema.org/EventScheduled",
   eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
   inLanguage: "fr-CA",
-  image: [`${SITE_URL}/opengraph-image`, `${SITE_URL}/images/clement-portrait.jpg`],
+  image: [`${SITE_URL}/partage.jpg`, `${SITE_URL}/images/clement-portrait.jpg`],
   url: SITE_URL,
   location: {
     "@type": "Place",

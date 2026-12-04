@@ -13,15 +13,17 @@ export const DESCRIPTION =
   "Soirée-bénéfice et encan silencieux à la mémoire de Clément, au profit de la Fondation En Cœur. Le 12 novembre 2027 à l’Hôtel Plaza Québec.";
 
 /**
- * L’image de partage, générée par app/opengraph-image.tsx. On la nomme ici
- * parce qu’une page qui précise ses propres balises Open Graph perd celle
- * héritée automatiquement.
+ * L’image de partage (public/partage.jpg), affichée quand on colle un lien du
+ * site dans Facebook, Messenger, WhatsApp, iMessage, LinkedIn, etc.
+ * Format 1200 × 630, en JPEG léger : WhatsApp ignore les images de plus de
+ * 300 Ko environ. Pour la remplacer, changer le fichier ET le numéro « v= »
+ * ci-dessous, sinon les réseaux continuent d’afficher l’ancienne.
  */
 export const IMAGE_PARTAGE = {
-  url: "/opengraph-image",
+  url: "/partage.jpg?v=2",
   width: 1200,
   height: 630,
-  type: "image/png",
+  type: "image/jpeg",
   alt: "Pour Clément, soirée-bénéfice et encan silencieux au profit de la Fondation En Cœur",
 };
 
